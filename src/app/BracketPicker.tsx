@@ -4,6 +4,7 @@
 import { useState, useCallback, useMemo } from "react";
 import {
   regions,
+  mascotUrl,
   logoUrl,
   generateBracketGames,
   roundNames,
@@ -16,23 +17,28 @@ type Picks = Record<string, Team>;
 function TeamLogo({ team, size }: { team: Team; size: number }) {
   return (
     <img
-      src={logoUrl(team.espnId)}
+      src={mascotUrl(team)}
       alt={team.name}
       width={size}
       height={size}
       className="object-contain"
       style={{ width: size, height: size }}
       onError={(e) => {
-        // Fallback: show first letter in a colored circle
+        // Fallback: try ESPN logo, then show letter
         const target = e.currentTarget;
-        target.style.display = "none";
-        const parent = target.parentElement;
-        if (parent && !parent.querySelector(".fallback-logo")) {
-          const div = document.createElement("div");
-          div.className = "fallback-logo";
-          div.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;background:#6366f1;color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:${Math.round(size * 0.4)}px`;
-          div.textContent = team.name[0];
-          parent.appendChild(div);
+        const espnFallback = logoUrl(team.espnId);
+        if (!target.src.includes("espncdn")) {
+          target.src = espnFallback;
+        } else {
+          target.style.display = "none";
+          const parent = target.parentElement;
+          if (parent && !parent.querySelector(".fallback-logo")) {
+            const div = document.createElement("div");
+            div.className = "fallback-logo";
+            div.style.cssText = `width:${size}px;height:${size}px;border-radius:50%;background:#6366f1;color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:${Math.round(size * 0.4)}px`;
+            div.textContent = team.name[0];
+            parent.appendChild(div);
+          }
         }
       }}
     />
